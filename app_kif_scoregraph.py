@@ -219,7 +219,8 @@ class Record:
         return ret_str
 
     def outCsvLog(self, csv_fp:io.TextIOWrapper):
-        line_str  = f"{self.no},{self.move},{self.score},"
+        line_str  = f"{self.no},{self.disp_time_s:.2f},{self.disp_time_e:.2f},"
+        line_str += f"{self.move},{self.score},"
         line_str += f"{self.move_extinfo},{self.move_kind},"
         line_str += f"{AudioToken.TKIND.__str__(self.token_kind_)}\n"
         csv_fp.write(line_str)
@@ -714,6 +715,7 @@ def makeAviutilExoFile(record_set:RecordSet, mov_fpath:str, graph_dirpath:str, k
 
         # 効果音から、各手の時刻を認識
         wars_audio_detect = WarsAudioDetector(audio_detect_cfg)
+        wars_audio_detect.setDebugInfo(True, f"{mov_fdir}/{kif_fname}")
         (move_times, token_kinds) = wars_audio_detect.extractFeature(mov.audio_)
 
         # 認識した時刻をrecord_setに反映

@@ -257,6 +257,7 @@ class AnalysisTool:
 
             # Audio特徴抽出
             print(f"Now extract feature from audio..")
+            self.audio_detect_.setDebugInfo(True, f"{os.path.splitext(path)[0]}")
             self.audio_detect_.extractFeature(self.movie_.audio_)
             self.audio_detect_.makeGraph()
 

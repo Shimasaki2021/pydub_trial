@@ -218,6 +218,9 @@ class WarsAudioDetector:
 
         self.audio_duration_sec_ = 0.0
 
+        self.is_debug_out_ = False
+        self.debug_out_fpath_base_ = ""
+
         self.graph_data_ = GraphData(int(cfg["graph_w_px"]), 
                                      int(cfg["graph_h_px_one"]),
                                      WarsAudioDetector.GID.NUM_GRAPH, 
@@ -236,6 +239,11 @@ class WarsAudioDetector:
         # token認識用閾値の設定
         AudioToken.setConfigParam(cfg)
 
+        return
+
+    def setDebugInfo(self, is_debug_out:bool, out_fpath_base:str):
+        self.is_debug_out_ = is_debug_out
+        self.debug_out_fpath_base_ = out_fpath_base
         return
 
     def release(self):
@@ -418,7 +426,7 @@ class WarsAudioDetector:
 
                             insert_toks.append((idx+1, ptok_move1))
 
-                            print(f"Inserted: {cur_idx_token_efect}, {ptok_time_s}, {ptok_move1.audio_rate_HPF_LPF_}, {ptok_move1.audio_rate_HPF_org_}")
+                            print(f"Inserted: {idx+1}, tok_efect={cur_idx_token_efect}, {ptok_time_s}, {ptok_move1.audio_rate_HPF_LPF_}, {ptok_move1.audio_rate_HPF_org_}")
 
             # 分離したtokenを挿入
             #   挿入後は後ろのindexがずれるので、indexが大きい方から順に挿入
@@ -496,6 +504,9 @@ class WarsAudioDetector:
 
             # token認識＆手を指した時刻を算出
             (self.audio_token_ids_, self.audio_tokens_) = self.extractTokens(self.audio_data_org_)
+            if self.is_debug_out_ == True:
+                self.dumpFeatureToken(f"{self.debug_out_fpath_base_}_ext_tokens.csv")
+
             (self.move_times_, self.audio_tokens_) = self.analyzeTokens(self.audio_tokens_)
 
         # トークン種別を取得
@@ -657,7 +668,8 @@ cfg = {
     "token_e_th":  5.0,  # token分割閾値(token終了)
 
     "token_kind_duration_th0": 0.3, # token分類閾値: duration0(ノイズ分類)
-    "token_kind_duration_th1": 0.5, # token分類閾値: duration1
+    # "token_kind_duration_th1": 0.5, # token分類閾値: duration1
+    "token_kind_duration_th1": 0.4, # token分類閾値: duration1
     "token_kind_duration_th2": 4.0, # token分類閾値: duration2
     "token_kind_rate_hpf_th" : 0.1, # token分類閾値: 高周波割合(hpf/org)
     "token_kind_rate_lpf_th" : 0.7, # token分類閾値: 低周波割合(lpf/org)
